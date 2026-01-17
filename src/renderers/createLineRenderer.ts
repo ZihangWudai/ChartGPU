@@ -1,10 +1,10 @@
 import lineWgsl from '../shaders/line.wgsl?raw';
-import type { ResolvedSeriesConfig } from '../config/OptionResolver';
+import type { ResolvedLineSeriesConfig } from '../config/OptionResolver';
 import type { LinearScale } from '../utils/scales';
 import { createRenderPipeline, createUniformBuffer, writeUniformBuffer } from './rendererUtils';
 
 export interface LineRenderer {
-  prepare(seriesConfig: ResolvedSeriesConfig, dataBuffer: GPUBuffer, xScale: LinearScale, yScale: LinearScale): void;
+  prepare(seriesConfig: ResolvedLineSeriesConfig, dataBuffer: GPUBuffer, xScale: LinearScale, yScale: LinearScale): void;
   render(passEncoder: GPURenderPassEncoder): void;
   dispose(): void;
 }
@@ -79,16 +79,16 @@ const parseHexColorToRgba = (color: string): Rgba => {
 };
 
 const isTupleDataPoint = (
-  point: ResolvedSeriesConfig['data'][number]
+  point: ResolvedLineSeriesConfig['data'][number]
 ): point is readonly [x: number, y: number] => Array.isArray(point);
 
-const getPointXY = (point: ResolvedSeriesConfig['data'][number]): { readonly x: number; readonly y: number } => {
+const getPointXY = (point: ResolvedLineSeriesConfig['data'][number]): { readonly x: number; readonly y: number } => {
   if (isTupleDataPoint(point)) return { x: point[0], y: point[1] };
   return { x: point.x, y: point.y };
 };
 
 const computeDataBounds = (
-  data: ResolvedSeriesConfig['data']
+  data: ResolvedLineSeriesConfig['data']
 ): { readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number } => {
   let xMin = Number.POSITIVE_INFINITY;
   let xMax = Number.NEGATIVE_INFINITY;
